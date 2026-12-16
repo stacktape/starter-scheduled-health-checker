@@ -20,7 +20,7 @@ app.post('/monitors', async (c) => {
     name: body.name || body.url,
     createdAt: new Date().toISOString(),
     lastCheck: null,
-    checks: []
+    checks: [],
   };
 
   await ddb.send(new PutCommand({ TableName: tableName, Item: monitor }));
@@ -35,7 +35,7 @@ app.get('/monitors', async (c) => {
     url: item.url,
     name: item.name,
     createdAt: item.createdAt,
-    lastCheck: item.lastCheck
+    lastCheck: item.lastCheck,
   }));
   return c.json({ monitors });
 });
@@ -57,8 +57,8 @@ app.get('/', (c) =>
   c.json({
     service: 'scheduled-health-checker',
     endpoints: ['POST /monitors', 'GET /monitors', 'GET /monitors/:id', 'DELETE /monitors/:id'],
-    note: 'Health checks run automatically every 5 minutes'
-  })
+    note: 'Health checks run automatically every 5 minutes',
+  }),
 );
 
 export const handler = handle(app);

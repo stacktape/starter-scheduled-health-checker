@@ -30,8 +30,8 @@ const handler = async () => {
   console.log(`Checking ${monitors.length} monitors...`);
 
   for (const monitor of monitors) {
-    const check = { ...await checkUrl(monitor.url as string), checkedAt: new Date().toISOString() };
-    const existingChecks = (monitor.checks as any[] || []).slice(0, MAX_CHECKS - 1);
+    const check = { ...(await checkUrl(monitor.url as string)), checkedAt: new Date().toISOString() };
+    const existingChecks = ((monitor.checks as any[]) || []).slice(0, MAX_CHECKS - 1);
 
     await ddb.send(
       new UpdateCommand({
@@ -40,9 +40,9 @@ const handler = async () => {
         UpdateExpression: 'SET lastCheck = :lastCheck, checks = :checks',
         ExpressionAttributeValues: {
           ':lastCheck': check,
-          ':checks': [check, ...existingChecks]
-        }
-      })
+          ':checks': [check, ...existingChecks],
+        },
+      }),
     );
 
     console.log(`${monitor.name}: ${check.status} (${check.statusCode}) - ${check.latencyMs}ms`);
